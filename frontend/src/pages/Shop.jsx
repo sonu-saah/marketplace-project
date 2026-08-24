@@ -3,13 +3,10 @@ import axios from "axios";
 import { Link } from "react-router-dom";
 import { CartContext } from "../context/CartContext";
 
-
-
-
 export default function Shop() {
   const [productsData, setProductsData] = useState([]);
   const [activeCategory, setActiveCategory] = useState("All");
-  const [maxPrice, setMaxPrice] = useState(100000); // 🔥 Limit ko realistic 1 Lakh kar diya hai
+  const [maxPrice, setMaxPrice] = useState(100000); 
   const [filterBuy, setFilterBuy] = useState(false); 
   const [filterRent, setFilterRent] = useState(false); 
   const [filterAi, setFilterAi] = useState(false); 
@@ -31,13 +28,12 @@ export default function Shop() {
 
   const handleCategoryClick = (cat) => {
     setActiveCategory(cat);
-    setMaxPrice(100000); // Reset max price smoothly
+    setMaxPrice(100000); 
     setFilterBuy(false);  
     setFilterRent(false); 
     setFilterAi(false);   
   };
 
-  // 🧠 IMPROVED FILTERING LOGIC
   const filteredProducts = productsData.filter((product) => {
     if (activeCategory !== "All" && product.category !== activeCategory) return false;
     
@@ -54,8 +50,6 @@ export default function Shop() {
   return (
     <div className="bg-[#050505] min-h-screen text-white font-sans selection:bg-[#E5B074] selection:text-black pb-20">
       
-      
-
       {/* Header Section */}
       <div className="px-6 md:px-16 pt-16 pb-12 border-b border-white/5 relative overflow-hidden">
         <div className="absolute top-0 right-10 w-96 h-96 bg-[#E5B074]/5 rounded-full blur-[100px] pointer-events-none"></div>
@@ -93,7 +87,6 @@ export default function Shop() {
               <h3 className="text-xs font-bold tracking-widest uppercase text-gray-500 mb-5">
                 Max Price: ₹{Number(maxPrice).toLocaleString('en-IN')}
               </h3>
-              {/* 🔥 Slider Max limit ko 1 Lakh par set kiya taaki easily control ho sake */}
               <input 
                 type="range" 
                 min="0" 
@@ -105,7 +98,6 @@ export default function Shop() {
               />
             </div>
 
-            {/* 🔥 Fixed Checkboxes using standard HTML input */}
             <div className="space-y-4">
               <label className="flex items-center gap-3 cursor-pointer group">
                 <input 
@@ -193,11 +185,32 @@ export default function Shop() {
                     {/* 🔥 ADD TO CART BUTTON */}
                     <button 
                       onClick={() => addToCart(product)}
-                      className="w-full bg-white/5 hover:bg-[#E5B074] text-white hover:text-black text-xs font-bold tracking-widest uppercase py-3 rounded-xl transition-all border border-white/10 flex items-center justify-center gap-2"
+                      className="w-full bg-white/5 hover:bg-[#E5B074] text-white hover:text-black text-xs font-bold tracking-widest uppercase py-3 rounded-xl transition-all border border-white/10 flex items-center justify-center gap-2 mb-2"
                     >
                       <span>Add to Cart</span>
                       <span>🛒</span>
                     </button>
+
+                    {/* 🔥 CONTACT SELLER BUTTONS (OLX Feature) */}
+                    {product.phone && (
+                      <div className="flex gap-2 w-full">
+                        <a 
+                          href={`tel:${product.phone.replace(/\D/g, "")}`} 
+                          className="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-200 text-[10px] font-bold tracking-widest uppercase py-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 border border-white/5"
+                        >
+                          <span>📞</span> Call
+                        </a>
+                        <a 
+                          href={`https://wa.me/${product.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Hi, I saw your listing for *${product.title || product.name}* on URBNLACE. Is it still available?`)}`}
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="flex-1 bg-[#121c15] hover:bg-[#1a2e20] text-[#4ade80] text-[10px] font-bold tracking-widest uppercase py-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 border border-[#4ade80]/20"
+                        >
+                          <span>💬</span> WhatsApp
+                        </a>
+                      </div>
+                    )}
+
                   </div>
                 </div>
               ))}
@@ -209,5 +222,3 @@ export default function Shop() {
     </div>
   );
 }
-  
-
