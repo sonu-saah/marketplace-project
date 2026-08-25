@@ -24,13 +24,8 @@ export default function App() {
           <Route path="/profile" element={<Profile />} />
           <Route path="/login" element={<Login />} />
           <Route path="/size" element={<SizeRecommendation />} />
-          
-          {/* 🔥 FIXED: /sell aur /add dono routes par Sell component map kar diya */}
-          <Route path="/sell" element={<Sell />} />
-          <Route path="/add" element={<Sell />} /> 
-
+          <Route path="/sell" element={<Sell />} /> {/* 🔥 FIX: Removed extra /add route */}
           <Route path="/register" element={<Register />} />
-          <Route path="/SizeRecommendation" element={<SizeRecommendation />} />
           <Route path="/shop" element={<Shop />} />
           <Route path="/checkout" element={<Checkout />} />
         </Routes>
