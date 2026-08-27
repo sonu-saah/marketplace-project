@@ -2,16 +2,15 @@ import Product from "../models/Product.model.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
 import Razorpay from "razorpay";
 
-// Razorpay Instance Initialize
 const razorpayInstance = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
   key_secret: process.env.RAZORPAY_SECRET,
 });
 
-// Naya Product Add Karne ka Logic
 export const createProduct = async (req, res) => {
   try {
-    const { sellerId, title, description, price, rentPrice, isRentable, isBuyable, aiVerified, category, brand, condition } = req.body;
+    // 🔥 FIX: Added phone, location, listingType in destructuring
+    const { sellerId, title, description, price, rentPrice, isRentable, isBuyable, aiVerified, category, brand, condition, phone, location, listingType } = req.body;
 
     if (!req.file) {
       return res.status(400).json({ message: "Product image is required!" });
@@ -29,13 +28,16 @@ export const createProduct = async (req, res) => {
       title,
       description,
       price,
-      rentPrice,       
-      isRentable,      
-      isBuyable,       
-      aiVerified,      
+      rentPrice,
+      isRentable,
+      isBuyable,
+      aiVerified,
       category,
       brand,
       condition,
+      phone,         // Saved to DB
+      location,      // Saved to DB
+      listingType,   // Saved to DB ("new" or "resale")
       imageUrl: uploadedImage.url 
     });
 
@@ -46,9 +48,26 @@ export const createProduct = async (req, res) => {
   }
 };
 
+// 🔥 NEW: Fetch Only Retail (Brand New) Products for SHOP
+export const getRetailProducts = async (req, res) => {
+  try {
+    const products = await Product.find({ listingType: "new" }).populate("sellerId", "name email");
+    res.status(200).json(products);
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
 
+// 🔥 NEW: Fetch Only Resale Products for OLX
+export const getResaleProducts = async (req, res) => {
+  try {
+    const products = await Product.find({ listingType: "resale" }).populate("sellerId", "name email");
+    res.status(200).json(products);
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
 
-// Get Products by Specific Seller / User
 export const getProductsByUser = async (req, res) => {
   try {
     const { sellerId } = req.params;
@@ -59,8 +78,6 @@ export const getProductsByUser = async (req, res) => {
   }
 };
 
-
-// Sabhi Products Fetch Karne ka Logic
 export const getAllProducts = async (req, res) => {
   try {
     const products = await Product.find().populate("sellerId", "name email");
@@ -70,19 +87,14 @@ export const getAllProducts = async (req, res) => {
   }
 };
 
-
-
-// 🔥 Razorpay Order Create Karne ka Logic (New Addition)
 export const createPaymentOrder = async (req, res) => {
   try {
     const { amount } = req.body;
-
     const options = {
-      amount: Number(amount) * 100, // Amount in paise
+      amount: Number(amount) * 100, 
       currency: "INR",
       receipt: "receipt_order_" + Date.now(),
     };
-
     const order = await razorpayInstance.orders.create(options);
     res.status(200).json({ success: true, order });
   } catch (error) {
