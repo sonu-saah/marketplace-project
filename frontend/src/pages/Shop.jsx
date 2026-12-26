@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from "react";
-import axios from "axios";
+import API from "../services/api"; // 🔥 FIX: Using your centralized API instance
 import { Link } from "react-router-dom";
 import { CartContext } from "../context/CartContext";
 
@@ -17,7 +17,8 @@ export default function Shop() {
   useEffect(() => {
     const fetchRealProducts = async () => {
       try {
-        const response = await axios.get("http://localhost:5000/api/products");
+        // 🔥 FIX: Now fetching ONLY Retail (New) products using the central API
+        const response = await API.get("/products/retail");
         setProductsData(response.data);
       } catch (error) {
         console.error("Error fetching products from backend:", error);
@@ -182,7 +183,6 @@ export default function Shop() {
                       </div>
                     </div>
 
-                    {/* 🔥 ADD TO CART BUTTON */}
                     <button 
                       onClick={() => addToCart(product)}
                       className="w-full bg-white/5 hover:bg-[#E5B074] text-white hover:text-black text-xs font-bold tracking-widest uppercase py-3 rounded-xl transition-all border border-white/10 flex items-center justify-center gap-2 mb-2"
@@ -191,7 +191,6 @@ export default function Shop() {
                       <span>🛒</span>
                     </button>
 
-                    {/* 🔥 CONTACT SELLER BUTTONS (OLX Feature) */}
                     {product.phone && (
                       <div className="flex gap-2 w-full">
                         <a 

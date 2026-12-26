@@ -43,7 +43,7 @@ export default function Navbar() {
           {[
             { name: "Home", path: "/" },
             { name: "The Vault", path: "/shop" },
-            { name: "List Item", path: "/add" },
+            { name: "List Item", path: "/sell" }, // 🔥 FIX: Changed from "/add" to "/sell"
             { name: "Cart", path: "/cart" },
             ...(isLoggedIn ? [{ name: "Profile", path: "/profile" }] : []),
           ].map((item) => (
