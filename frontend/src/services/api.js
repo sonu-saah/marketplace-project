@@ -1,10 +1,12 @@
 import axios from "axios";
 
+
 const API = axios.create({
-  baseURL: "http://localhost:5000/api", // Backend port
+  baseURL: "https://aapka-render-url.onrender.com/api",
   headers: {
     "Content-Type": "application/json",
   },
 });
+
 
 export default API;
